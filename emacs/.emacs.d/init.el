@@ -46,6 +46,9 @@
 
 (savehist-mode 1)
 
+(setq multisession-directory
+      (expand-file-name "multisession/" dem-var-directory))
+
 (put 'upcase-region 'disabled nil)
 (put 'downcase-region 'disabled nil)
 
@@ -257,6 +260,7 @@
   (org-hide-emphasis-markers t)
   (org-log-done 'time)
   (org-log-into-drawer "LOGBOOK")
+  (org-id-locations-file (expand-file-name "org-id-locations" dem-var-directory))
   (org-tags-column 0)) ; tags are just after headline
 ;; Other options
 ;; to be tested to see if these are indeed useful
@@ -310,11 +314,10 @@
   		   (org-deadline-warning-days 0)
                    (org-agenda-format-date "%A %-e %B %Y")
                    (org-agenda-overriding-header "\nToday's agenda\n")))
-  	  (agenda "" ((org-agenda-overriding-header "\nNext three days\n")
+  	  (agenda "" ((org-agenda-overriding-header "\nNext five days\n")
                       (org-agenda-start-on-weekday nil)
-                      (org-agenda-start-day nil)
                       (org-agenda-start-day "+1d")
-                      (org-agenda-span 3)
+                      (org-agenda-span 5)
                       (org-deadline-warning-days 0)
                       (org-agenda-block-separator nil)
                       (org-agenda-skip-function '(org-agenda-skip-entry-if 'todo 'done))))
@@ -322,8 +325,8 @@
                       (org-agenda-time-grid nil)
                       (org-agenda-start-on-weekday nil)
                       ;; We don't want to replicate the previous section's
-                      ;; three days, so we start counting from the day after.
-                      (org-agenda-start-day "+4d")
+                      ;; five days, so we start counting from the day after.
+                      (org-agenda-start-day "+6d")
                       (org-agenda-span 14)
                       (org-agenda-show-all-dates nil)
                       (org-deadline-warning-days 0)
@@ -333,6 +336,7 @@
                   )
         (tags-todo "*"
                      ((org-agenda-overriding-header "\nLow priorty tasks\n")
+                      (org-agenda-block-separator nil)
                       (org-agenda-skip-function #'alt-prot-org-agenda-include-low-priority-no-timestamp)))))
 ;; Temporary agenda view to find orphaned tasks.
 ("D" "Debug"
@@ -662,7 +666,7 @@
   (setq notmuch-address-command 'internal
         notmuch-address-internal-completion '(sent nil)
         notmuch-fcc-dirs nil
-	notmuch-archive-tags '("-inbox" "-new"))
+	notmuch-archive-tags '("-inbox"))
 
   (defun dem-notmuch-disable-corfu ()
     "Disable Corfu in Notmuch message composition buffers."
@@ -708,21 +712,21 @@ and not folder:account.epstudios/Trash")
   (defun dem-notmuch-tree-trash-message ()
     "Trash the current message."
     (interactive)
-    (notmuch-tree-tag '("+trash" "-inbox" "-new"))
+    (notmuch-tree-tag '("+trash" "-inbox"))
     (dem-notmuch-move-epstudios-trash)
     (forward-line))
 
   (defun dem-notmuch-search-trash-thread ()
     "Trash the selected thread."
     (interactive)
-    (notmuch-search-tag '("+trash" "-inbox" "-new"))
+    (notmuch-search-tag '("+trash" "-inbox"))
     (dem-notmuch-move-epstudios-trash)
     (notmuch-search-next-thread))
 
   (defun dem-notmuch-show-trash-message ()
     "Trash the current message."
     (interactive)
-    (notmuch-show-tag '("+trash" "-inbox" "-new"))
+    (notmuch-show-tag '("+trash" "-inbox"))
     (dem-notmuch-move-epstudios-trash)
     (notmuch-show-next-open-message))
 
