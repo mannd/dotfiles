@@ -64,9 +64,23 @@ If I want to use my old configuration I can do this:
 * The =early-init.el= file
 
 ** Insert lexical binding cookie
+NB: do not put a space in front of the =;;;=.
 
 #+begin_src emacs-lisp :tangle "early-init.el"
-  ;;; -*- lexical-binding: t; -*-
+;;; -*- lexical-binding: t; -*-
+#+end_src
+
+** Define operating system specific constants
+
+#+begin_src emacs-lisp :tangle "early-init.el"
+  (defconst dem-macos-p (eq system-type 'darwin)
+    "Non-nil when running on macOS.")
+
+  (defconst dem-windows-p (eq system-type 'windows-nt)
+    "Non-nil when running on Windows.")
+
+  (defconst dem-linux-p (eq system-type 'gnu/linux)
+    "Non-nil when running on GNU/Linux.")
 #+end_src
 
 ** Set some defaults
@@ -95,8 +109,8 @@ Some initial Emacs frame setup, including frame size.
   (setq initial-frame-alist `((horizontal-scroll-bars . nil)
                               (tool-bar-lines . 0)
                               (vertical-scroll-bars . nil)
-                              (width . (text-pixels . 800))
-                              (height . (text-pixels . 600))
+			      (width . 80)
+			      (height . 32)
                               (border-width . 0)))
 #+end_src
 
@@ -145,17 +159,19 @@ This should be done in =early-init.el=, before packages are initialized.
         (expand-file-name "elpa/" user-emacs-directory))
 
   ;; Native-compilation cache
+  (when (native-comp-available-p)
   (startup-redirect-eln-cache
-   (expand-file-name "cache/eln/" user-emacs-directory))
+   (expand-file-name "cache/eln/" user-emacs-directory)))
 #+end_src
 
 * The =init.el= file
 The major part of the configuration is in this file.
 
 ** Insert lexical binding cookie
+NB: do not put a space in front of the =;;;=.
 
 #+begin_src emacs-lisp :tangle "init.el"
-  ;;; -*- lexical-binding: t; -*-
+;;; -*- lexical-binding: t; -*-
 #+end_src
 
 ** Package initialization
@@ -342,8 +358,8 @@ I prefer alternatives to =C-x o= for moving between windows.  I change the defau
 
 #+begin_src emacs-lisp :tangle "init.el"
   (use-package windmove
+    :if dem-macos-p
     :ensure nil
-    :if (eq system-type 'darwin)
     :config
     (windmove-default-keybindings 'super))
 
@@ -517,6 +533,9 @@ Although I set up the Org agenda here, I am working on a custom agenda which you
 
     :custom
     (org-agenda-include-diary t)
+    (org-src-fontify-natively t)
+    (org-src-tab-acts-natively t)
+    (org-src-preserve-indentation t)
     (org-hide-leading-stars t)
     (org-startup-indented t)
     (org-hide-emphasis-markers t)
@@ -739,6 +758,7 @@ I use jinx for spell checking.
     (jinx-mode -1))
 
   (use-package jinx
+    :if dem-macos-p
     :ensure t
     :hook
     ((text-mode . jinx-mode)
@@ -755,6 +775,7 @@ The PDF Tools package allows annotation and navigation of PDF files.
 
 #+begin_src emacs-lisp :tangle "init.el"
   (use-package pdf-tools
+    :if dem-macos-p
     :ensure t
     :init
     (pdf-loader-install)
@@ -767,20 +788,19 @@ The PDF Tools package allows annotation and navigation of PDF files.
     (keymap-set pdf-view-mode-map "C-r" #'isearch-backward))
 
   (use-package org-pdftools
+    :if dem-macos-p
     :ensure t
     :after (org pdf-tools)
     :hook
     (org-mode . org-pdftools-setup-link))
 #+end_src
 
-*** TODO Test on Windows.
-PDF tools may not work well on Windows.
-
 ** Org-roam
 Org-roam was my prior note-taking system, which I have abandoned and replaced by Denote.  However I still have lots of Org-roam notes that I'd like someday to transfer to Denote.  Until that day arrives, I will continue to need access to the Org-roam notes.
 
 #+begin_src emacs-lisp :tangle "init.el"
   (use-package org-roam
+    :if dem-macos-p
     :ensure t
     :after org
 
@@ -814,8 +834,6 @@ Org-roam was my prior note-taking system, which I have abandoned and replaced by
 
     (org-roam-db-autosync-mode 1))
 #+end_src
-
-*** TODO Make symbolic link in Windows pointing to ~/Documents/org-roam
 
 ** Magit
 Magit is a useful UI for Git.
@@ -1001,9 +1019,11 @@ I am working through the Scheme code in the book /Structure and Interpretation o
 
 #+begin_src emacs-lisp :tangle "init.el"
   (use-package geiser
+    :if dem-macos-p
     :ensure t)
 
   (use-package geiser-racket
+    :if dem-macos-p
     :ensure t)
 #+end_src
 
@@ -1039,7 +1059,7 @@ The =private.el= file just contains variables specific to my configuration that 
   (defvar dem-mail-epstudios-channel nil)
 #+end_src
 
-The =private.el= file has to be loaded first before email is set up so that the variables above are not nil.
+The =private.el= file has to be loaded first before email is set up so that the variables above are not nil.  However not that the =private.el= file contains other private settings not related to email.
 
 #+begin_src emacs-lisp :tangle "init.el"
   (load (expand-file-name "private/private.el" user-emacs-directory)
@@ -1051,6 +1071,7 @@ I use =smtp.gmail.com= to send mail.  This part will need to be added to when I 
 
 #+begin_src emacs-lisp :tangle "init.el"
   (use-package smtpmail
+    :if dem-macos-p
     :ensure nil
     :config
     (defun dem-mail-send ()
@@ -1092,6 +1113,7 @@ I also redefine the =G= key to sync both Gmail and EP Studios mail.
 
 #+begin_src emacs-lisp :tangle "init.el"
   (use-package notmuch
+    :if dem-macos-p
     :ensure nil
     :config
     (setq notmuch-address-command 'internal
@@ -1232,6 +1254,7 @@ Ol-Notmuch allows the creation of links to emails using =C-c l=.  This is one of
 
 #+begin_src emacs-lisp :tangle "init.el"
   (use-package ol-notmuch
+    :if dem-macos-p
     :ensure t)
 #+end_src
 
