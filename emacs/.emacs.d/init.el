@@ -666,7 +666,7 @@
   (setq notmuch-address-command 'internal
         notmuch-address-internal-completion '(sent nil)
         notmuch-fcc-dirs nil
-	notmuch-archive-tags '("-inbox" "-new"))
+	notmuch-archive-tags '("-inbox"))
 
   (defun dem-notmuch-disable-corfu ()
     "Disable Corfu in Notmuch message composition buffers."
@@ -712,21 +712,21 @@ and not folder:account.epstudios/Trash")
   (defun dem-notmuch-tree-trash-message ()
     "Trash the current message."
     (interactive)
-    (notmuch-tree-tag '("+trash" "-inbox" "-new"))
+    (notmuch-tree-tag '("+trash" "-inbox"))
     (dem-notmuch-move-epstudios-trash)
     (forward-line))
 
   (defun dem-notmuch-search-trash-thread ()
     "Trash the selected thread."
     (interactive)
-    (notmuch-search-tag '("+trash" "-inbox" "-new"))
+    (notmuch-search-tag '("+trash" "-inbox"))
     (dem-notmuch-move-epstudios-trash)
     (notmuch-search-next-thread))
 
   (defun dem-notmuch-show-trash-message ()
     "Trash the current message."
     (interactive)
-    (notmuch-show-tag '("+trash" "-inbox" "-new"))
+    (notmuch-show-tag '("+trash" "-inbox"))
     (dem-notmuch-move-epstudios-trash)
     (notmuch-show-next-open-message))
 
