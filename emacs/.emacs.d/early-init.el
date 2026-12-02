@@ -24,7 +24,7 @@
   (scroll-bar-mode -1)
 
   ;; We don't set menu-bar-lines to 0 because we keep the menu.
-  (setq initial-frame-alist `((horizontal-scroll-bars . nil)
+  (setq initial-frame-alist '((horizontal-scroll-bars . nil)
                               (tool-bar-lines . 0)
                               (vertical-scroll-bars . nil)
 			      (width . 80)
