@@ -389,6 +389,11 @@
   (use-package olivetti
     :ensure t)
 
+  (use-package markdown-mode
+    :ensure t
+    :mode ("\\.md\\'" . gfm-mode)
+    :hook (markdown-mode . visual-line-mode))
+
   (use-package denote
     :ensure t
     :hook

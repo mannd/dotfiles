@@ -715,6 +715,16 @@ This is a pleasant "no distractions" mode that I use when typing text on full-sc
     :ensure t)
 #+end_src
 
+** Markdown mode
+Useful for READMEs and communicating with AI agents.
+
+#+begin_src emacs-lisp :tangle "init.el"
+  (use-package markdown-mode
+    :ensure t
+    :mode ("\\.md\\'" . gfm-mode)
+    :hook (markdown-mode . visual-line-mode))
+#+end_src
+
 ** Denote
 
 The default Denote directory is =~/Documents/notes/=.  This directory exists in macOS and there is a symbolic link to the macOS directory in Windows with the same path.  So there is no need to set =denote-directory= here.
